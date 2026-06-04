@@ -1,91 +1,62 @@
-import { REPO } from './schema';
+// 클라이언트 — 비밀번호 세션 토큰으로 Netlify 함수(프록시) 호출.
+// 실제 GitHub 커밋은 서버(함수)가 봇 토큰으로 수행한다.
 
-let token = '';
-export function setToken(t: string) { token = t; }
-export function hasToken() { return !!token; }
+let session = '';
+export function setToken(t: string) { session = t; }
+export function hasToken() { return !!session; }
 
-const API = 'https://api.github.com';
-const base = `/repos/${REPO.owner}/${REPO.name}`;
-
-async function gh(path: string, opts: RequestInit = {}): Promise<any> {
-  const res = await fetch(`${API}${path}`, {
-    ...opts,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(opts.headers || {}),
-    },
+async function call(op: string, args: Record<string, unknown>): Promise<any> {
+  const res = await fetch('/.netlify/functions/github', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ op, args }),
   });
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    let detail = '';
-    try { detail = (await res.json()).message; } catch { detail = await res.text(); }
-    throw new Error(`GitHub ${res.status}: ${detail}`.slice(0, 300));
+    const err = new Error(data.error || `오류 ${res.status}`);
+    (err as any).status = res.status;
+    throw err;
   }
-  return res.status === 204 ? null : res.json();
+  return data;
 }
 
-// UTF-8 안전 base64
-function b64encode(str: string): string {
-  return btoa(unescape(encodeURIComponent(str)));
-}
-function b64decode(b64: string): string {
-  return decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
-}
-function bufToBase64(buf: ArrayBuffer): string {
-  let binary = '';
-  const bytes = new Uint8Array(buf);
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
-  }
-  return btoa(binary);
+// 비밀번호 로그인 → 세션 토큰
+export async function login(password: string): Promise<string> {
+  const res = await fetch('/.netlify/functions/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || '로그인에 실패했어요.');
+  return data.token;
 }
 
 export interface RepoFile { name: string; path: string; sha: string; }
 
-export async function getUser(): Promise<{ login: string; avatar_url: string }> {
-  return gh('/user');
-}
+export const listEntries = (folder: string): Promise<RepoFile[]> => call('list', { folder });
+export const getFile = (path: string): Promise<{ content: string; sha: string; path: string }> => call('get', { path });
+export const saveFile = (path: string, content: string, message: string, sha?: string) =>
+  call('save', { path, content, message, sha });
+export const deleteFile = (path: string, sha: string, message: string) =>
+  call('delete', { path, sha, message });
+export const getCommits = (path: string): Promise<any[]> => call('commits', { path });
 
-export async function listEntries(folder: string): Promise<RepoFile[]> {
-  const items = await gh(`${base}/contents/${folder}?ref=${REPO.branch}`);
-  return (items as any[])
-    .filter((i) => i.type === 'file')
-    .map((i) => ({ name: i.name, path: i.path, sha: i.sha }));
-}
-
-export async function getFile(path: string): Promise<{ content: string; sha: string; path: string }> {
-  const data = await gh(`${base}/contents/${path}?ref=${REPO.branch}`);
-  return { content: b64decode(data.content), sha: data.sha, path: data.path };
-}
-
-export async function saveFile(path: string, content: string, message: string, sha?: string) {
-  const body: Record<string, unknown> = { message, content: b64encode(content), branch: REPO.branch };
-  if (sha) body.sha = sha;
-  return gh(`${base}/contents/${path}`, { method: 'PUT', body: JSON.stringify(body) });
-}
-
-export async function deleteFile(path: string, sha: string, message: string) {
-  return gh(`${base}/contents/${path}`, {
-    method: 'DELETE',
-    body: JSON.stringify({ message, sha, branch: REPO.branch }),
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = reject;
+    r.readAsDataURL(file);
   });
-}
-
-export async function getCommits(path: string, perPage = 5): Promise<any[]> {
-  return gh(`${base}/commits?path=${encodeURIComponent(path)}&per_page=${perPage}&sha=${REPO.branch}`);
 }
 
 // 이미지 업로드 → public/uploads, 사이트 경로(/uploads/...) 반환
 export async function uploadImage(file: File): Promise<string> {
-  const base64 = bufToBase64(await file.arrayBuffer());
+  const base64 = await fileToBase64(file);
   const safe = file.name.replace(/[^\w.\-]+/g, '-').toLowerCase();
   const stamp = `${new Date().getFullYear()}${Date.now() % 100000}`;
   const path = `public/uploads/${stamp}-${safe}`;
-  await gh(`${base}/contents/${path}`, {
-    method: 'PUT',
-    body: JSON.stringify({ message: `chore(admin): 이미지 업로드 ${safe}`, content: base64, branch: REPO.branch }),
-  });
+  await call('upload', { path, base64, message: `chore(admin): 이미지 업로드 ${safe}` });
   return '/' + path.replace(/^public\//, '');
 }
