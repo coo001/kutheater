@@ -2,6 +2,7 @@
 import settings from '../data/settings.json';
 import recruit from '../data/recruit.json';
 import Icon from './Icon.astro';
+import Button from './Button.astro';
 
 const links = [
   { href: '/about', label: '소개', icon: 'sparkle' },
@@ -12,6 +13,7 @@ const links = [
 ];
 
 const formUrl = recruit.formUrl || '/recruit';
+const formExternal = /^https?:\/\//.test(formUrl);
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
@@ -46,10 +48,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
          class="grid min-h-[44px] min-w-[44px] place-items-center text-ink-soft hover:text-coral-text">
         <Icon name="instagram" size={20} />
       </a>
-      <a href={formUrl} target={recruit.formUrl ? '_blank' : undefined} rel={recruit.formUrl ? 'noopener' : undefined}
-         class="ml-1 inline-flex min-h-[44px] items-center rounded-pill bg-action px-5 font-display text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none">
-        모집 지원
-      </a>
+      <Button href={formUrl} variant="primary" external={formExternal} class="ml-1">모집 지원</Button>
     </div>
 
     <!-- 모바일 햄버거 -->
@@ -85,14 +84,10 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
 <!-- 모바일 하단 고정 플로팅 바 -->
 <div class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-2 border-peach bg-cream/95 px-4 py-2.5 backdrop-blur md:hidden">
-  <a href={settings.instagram} target="_blank" rel="noopener"
-     class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-pill border-2 border-action bg-white font-display text-coral-text">
+  <Button href={settings.instagram} variant="outline" external class="flex-1">
     <Icon name="instagram" size={18} /> 인스타 DM
-  </a>
-  <a href={formUrl} target={recruit.formUrl ? '_blank' : undefined} rel={recruit.formUrl ? 'noopener' : undefined}
-     class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-pill bg-action font-display text-white shadow-pop active:translate-y-0.5 active:shadow-none">
-    모집 지원
-  </a>
+  </Button>
+  <Button href={formUrl} variant="primary" external={formExternal} class="flex-1">모집 지원</Button>
 </div>
 
 <script>

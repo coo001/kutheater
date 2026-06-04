@@ -116,7 +116,6 @@ collections:
           - { name: foundedYear, label: 창립 연도, widget: number, value_type: int }
           - { name: slogan, label: 슬로건, widget: string }
           - { name: intro, label: 소개글, widget: text }
-          - { name: heroImage, label: 메인 배경 이미지, widget: image, required: false }
           - { name: instagram, label: 인스타그램 URL, widget: string, required: false }
           - { name: instagramHandle, label: 인스타그램 핸들, widget: string, required: false }
           - { name: facebook, label: 페이스북 URL, widget: string, required: false }

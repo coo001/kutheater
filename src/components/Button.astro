@@ -16,8 +16,8 @@ const variants = {
   outline: 'border-2 border-action bg-white text-coral-text',
   soft: 'bg-peach text-coral-text hover:bg-coral hover:text-ink-strong',
 };
-const sizes = { md: 'px-5 py-2.5 text-base', size_lg: 'px-7 py-3.5 text-lg' };
-const sizeCls = size === 'lg' ? sizes.size_lg : sizes.md;
+const sizes = { md: 'px-5 py-2.5 text-base', lg: 'px-7 py-3.5 text-lg' };
+const sizeCls = sizes[size];
 const target = external ? '_blank' : undefined;
 const rel = external ? 'noopener' : undefined;
 ---
