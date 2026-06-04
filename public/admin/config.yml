@@ -1,6 +1,11 @@
 # Sveltia CMS 설정 — Decap CMS 호환 스키마
 # 로그인: GitHub. 배포(Netlify) 후 OAuth 연결 시 부원이 /admin 에서 직접 편집 → GitHub 커밋 → 자동 재빌드.
 
+# 브랜딩: 로그인 화면 로고 + CMS에서 사이트로 가는 링크
+site_url: https://ku-theater.netlify.app
+display_url: https://ku-theater.netlify.app
+logo_url: https://ku-theater.netlify.app/admin/logo.svg
+
 backend:
   name: github
   repo: coo001/kutheater
