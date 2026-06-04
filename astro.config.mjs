@@ -11,5 +11,7 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    // /admin SPA의 .tsx를 Preact로 변환 (통합 없이 클라이언트 라이브러리로 사용)
+    esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },
   },
 });

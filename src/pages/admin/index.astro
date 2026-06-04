@@ -1,0 +1,23 @@
+---
+import '../../styles/global.css';
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>극예술연구회 · 콘텐츠 관리실</title>
+  </head>
+  <body class="min-h-screen bg-cream text-ink">
+    <div id="admin-root"></div>
+    <script>
+      import { render, h } from 'preact';
+      import App from '../../admin/App';
+      const el = document.getElementById('admin-root');
+      if (el) render(h(App, {}), el);
+    </script>
+  </body>
+</html>
