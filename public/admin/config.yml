@@ -3,7 +3,7 @@
 
 backend:
   name: github
-  repo: OWNER/REPO          # TODO: 실제 GitHub 저장소로 교체 (예: ku-theatre/website)
+  repo: coo001/kutheater
   branch: main
 
 media_folder: public/uploads
