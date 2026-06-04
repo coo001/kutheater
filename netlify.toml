@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Sveltia CMS(/admin)를 위한 GitHub OAuth는 Netlify의 Git Gateway/OAuth 사용.
+# Site settings > Access control > OAuth 에서 GitHub provider를 등록하면 됨.

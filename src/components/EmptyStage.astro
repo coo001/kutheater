@@ -1,0 +1,31 @@
+---
+// 빈 상태 디자인 컴포넌트 (포스터 없음 / 공연 없음 / 히어로 공백)
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  message?: string;
+  compact?: boolean; // 포스터 자리용 작은 버전
+  class?: string;
+}
+const {
+  title = '곧 새 무대가 올라가요',
+  message = '다음 공연을 준비하고 있어요. 그동안 인스타그램에서 만나요.',
+  compact = false,
+  class: klass,
+} = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-col items-center justify-center rounded-card border-2 border-dashed border-peach bg-cream-deep text-center',
+    compact ? 'h-full px-4 py-8' : 'px-6 py-12',
+    klass,
+  ]}
+  role="img"
+  aria-label={title}
+>
+  <span class="text-coral" aria-hidden="true"><Icon name="mask" size={compact ? 32 : 44} /></span>
+  <p class:list={['mt-3 font-display text-ink', compact ? 'text-h3' : 'text-h2']}>{title}</p>
+  {!compact && <p class="mt-1 text-meta text-ink-soft">{message}</p>}
+</div>

@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import { formatDate } from '../lib/format';
+
+interface Props {
+  href: string;
+  title: string;
+  date: Date;
+  pinned?: boolean;
+}
+const { href, title, date, pinned } = Astro.props;
+---
+
+<a href={href} class="flex min-h-[44px] items-center justify-between gap-4 rounded-card border-2 border-transparent px-4 py-3 transition-colors hover:border-peach hover:bg-card">
+  <span class="flex items-center gap-2 text-ink">
+    {pinned && (
+      <span class="inline-flex items-center gap-1 rounded-pill bg-rose px-2 py-0.5 text-meta font-bold text-ink-strong">
+        <Icon name="sparkle" size={13} />공지
+      </span>
+    )}
+    <span class="font-medium">{title}</span>
+  </span>
+  <time class="shrink-0 text-meta text-ink-soft">{formatDate(date)}</time>
+</a>

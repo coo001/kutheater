@@ -1,0 +1,32 @@
+---
+// 일자·장소·러닝타임·관람료 pill 행 (카드/상세 공유). 빈 필드는 자동 생략.
+import Icon from './Icon.astro';
+
+interface Item {
+  icon: string;
+  text: string;
+  label?: string;     // 스크린리더용 (이모지/아이콘 대체 의미)
+  highlight?: boolean; // 무료관람 등 강조 → mint
+}
+interface Props {
+  items: (Item | false | null | undefined)[];
+  class?: string;
+}
+const { items, class: klass } = Astro.props;
+const list = items.filter(Boolean) as Item[];
+---
+
+<ul class:list={['flex flex-wrap gap-2', klass]}>
+  {list.map((it) => (
+    <li
+      class:list={[
+        'inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-meta',
+        it.highlight ? 'bg-mint font-bold text-ink-strong' : 'bg-peach text-ink-strong',
+      ]}
+    >
+      <Icon name={it.icon} size={15} />
+      {it.label && <span class="sr-only">{it.label}</span>}
+      <span>{it.text}</span>
+    </li>
+  ))}
+</ul>

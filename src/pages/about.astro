@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PartCard from '../components/PartCard.astro';
+import CtaRow from '../components/CtaRow.astro';
+import Icon from '../components/Icon.astro';
+import settings from '../data/settings.json';
+import recruit from '../data/recruit.json';
+
+const timeline = [
+  { year: '1928', text: '극예술연구회 창립. 한 세기 가까운 역사의 시작.' },
+  { year: '1960s—', text: '학내 대표 연극동아리로 자리잡아 정기공연 전통을 이어옴.' },
+  { year: '2012', text: '제102회 정기공연. 한 세기에 걸친 무대의 기록.' },
+  { year: '지금', text: '매 학기 정기공연과 워크샵으로 새로운 막을 올리는 중.' },
+];
+
+const rhythm = [
+  { icon: 'mask', title: '정기공연', text: '한 학기에 한 작품씩, 연 2회. 방학을 들여 집중적으로 준비합니다.' },
+  { icon: 'sparkle', title: '워크샵 공연', text: '신입 부원이 직접 무대에 서며 기량을 다지는 단막극 무대.' },
+  { icon: 'calendar', title: '연극의 날', text: '매주 목요일, 분야별 제작을 함께 배우고 나눕니다.' },
+];
+
+const partsPreview = recruit.parts.slice(0, 4);
+---
+
+<Base title="소개" description={settings.intro}>
+  <PageHeader
+    eyebrow={`SINCE ${settings.foundedYear}`}
+    title="우리의 또 다른 얼굴, 무대"
+    lead={settings.intro}
+  />
+
+  <div class="mx-auto max-w-6xl space-y-20 px-5 py-16">
+    <!-- 소개 본문 -->
+    <section class="prose-stage max-w-3xl">
+      <p>
+        <strong>{settings.nameFull}</strong>(<strong>{settings.nameAlias}</strong>)는
+        {settings.foundedYear}년에 창립된 고려대학교의 대표 중앙 연극동아리입니다.
+        한 학기에 한 작품씩 연 2회의 정기공연을 중심으로, 신입 부원이 직접 무대에 서는
+        워크샵 공연까지 — 연극을 기본으로 창작극 같은 다양한 무대를 모두 학생들의 손으로 만듭니다.
+      </p>
+      <p>
+        연극 한 편을 무대에 올리려면 실제 공연 시간의 수십 배에 달하는 준비가 필요합니다.
+        대본 분석부터 연출, 연기, 조명, 음향, 의상과 분장까지 — 서로 다른 분야가
+        한 무대를 위해 모여듭니다. 경험은 필요하지 않습니다. 무대를 향한 마음이면 충분합니다.
+      </p>
+    </section>
+
+    <!-- 1928 세로 타임라인 (진중 레이어) -->
+    <section>
+      <h2 class="mb-8 font-display text-h2 text-ink">1928년부터, 막은 한 번도 내리지 않았습니다</h2>
+      <ol class="relative ml-3 border-l-2 border-ink-faint/40 pl-8">
+        {timeline.map((t) => (
+          <li class="relative pb-8 last:pb-0">
+            <span class="absolute -left-[2.55rem] top-0.5 grid h-7 w-7 place-items-center rounded-pill bg-cream text-coral-text" aria-hidden="true">
+              <Icon name="sparkle" size={15} />
+            </span>
+            <p class="font-hand text-xl text-coral-text">{t.year}</p>
+            <p class="mt-0.5 text-body text-ink-soft">{t.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 활동 리듬 -->
+    <section>
+      <h2 class="mb-7 font-display text-h2 text-ink">우리가 일하는 방식</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        {rhythm.map((r) => (
+          <div class="rounded-card border-2 border-peach bg-card p-5">
+            <span class="grid h-11 w-11 place-items-center rounded-pill bg-peach text-coral-text" aria-hidden="true">
+              <Icon name={r.icon} size={22} />
+            </span>
+            <p class="mt-3 font-display text-h3 text-ink">{r.title}</p>
+            <p class="mt-1 text-meta text-ink-soft">{r.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 보직 맛보기 -->
+    <section>
+      <div class="mb-7 flex items-end justify-between">
+        <h2 class="font-display text-h2 text-ink">무대를 만드는 사람들</h2>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {partsPreview.map((p) => (
+          <PartCard name={p.name} icon={p.icon} does={p.does} forWho={p.forWho} />
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <CtaRow
+    heading="당신의 자리도 무대 위에 있습니다"
+    ctas={[
+      { href: '/recruit', label: '여덟 가지 보직 전체 보기', variant: 'primary' },
+    ]}
+  />
+</Base>

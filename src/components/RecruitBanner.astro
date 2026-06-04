@@ -1,0 +1,26 @@
+---
+import recruit from '../data/recruit.json';
+import Badge from './Badge.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { getRecruitStatus } from '../lib/perf';
+
+const status = getRecruitStatus(recruit);
+const headline =
+  status === 'closed'
+    ? '다음 모집을 준비하고 있어요'
+    : '함께 무대를 만들 새 부원을 찾습니다';
+const ctaLabel = status === 'closed' ? '지난 활동 둘러보기' : '모집 안내 보기';
+---
+
+<section class="relative overflow-hidden rounded-card border-2 border-coral bg-gradient-to-br from-peach via-cream to-grape/30 p-7 sm:p-9">
+  <span class="absolute -right-2 -top-2 text-coral/40" aria-hidden="true"><Icon name="mask" size={92} /></span>
+  <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <Badge kind="status" value={status} />
+      <p class="mt-3 font-display text-h2 text-ink">{headline}</p>
+      <p class="mt-1 text-meta text-ink-soft">{recruit.period}</p>
+    </div>
+    <Button href="/recruit" variant="primary" size="lg">{ctaLabel}</Button>
+  </div>
+</section>

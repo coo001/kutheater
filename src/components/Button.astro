@@ -1,0 +1,27 @@
+---
+// 공통 버튼 — primary(action 면+흰 글자, 유일한 흰 글자 허용) / outline / soft
+interface Props {
+  href: string;
+  variant?: 'primary' | 'outline' | 'soft';
+  size?: 'md' | 'lg';
+  external?: boolean;
+  class?: string;
+}
+const { href, variant = 'primary', size = 'md', external = false, class: klass } = Astro.props;
+
+const base =
+  'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-pill font-display transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5';
+const variants = {
+  primary: 'bg-action text-white shadow-pop active:shadow-none',
+  outline: 'border-2 border-action bg-white text-coral-text',
+  soft: 'bg-peach text-coral-text hover:bg-coral hover:text-ink-strong',
+};
+const sizes = { md: 'px-5 py-2.5 text-base', size_lg: 'px-7 py-3.5 text-lg' };
+const sizeCls = size === 'lg' ? sizes.size_lg : sizes.md;
+const target = external ? '_blank' : undefined;
+const rel = external ? 'noopener' : undefined;
+---
+
+<a href={href} class:list={[base, variants[variant], sizeCls, klass]} target={target} rel={rel}>
+  <slot />
+</a>

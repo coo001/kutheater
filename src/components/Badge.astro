@@ -1,0 +1,44 @@
+---
+// 카테고리·상태 통합 뱃지 (합의 스펙 §2.1 enum 색+카피 바인딩)
+// 파스텔 면 + ink-strong 글자. 단 closing만 action 면 + 흰 글자.
+interface Props {
+  kind: 'category' | 'status';
+  value: string;
+  dday?: number;
+  date?: string; // ISO — 클라이언트 D-day 재계산용
+  class?: string;
+}
+const { kind, value, dday, date, class: klass } = Astro.props;
+
+const styles: Record<string, string> = {
+  '정기공연': 'bg-rose text-ink-strong',
+  '워크샵': 'bg-mint text-ink-strong',
+  open: 'bg-mint text-ink-strong',
+  closing: 'bg-action text-white',
+  closed: 'bg-cream-deep text-ink-soft',
+  upcoming: 'bg-grape text-ink-strong',
+  ongoing: 'bg-mint text-ink-strong',
+  past: 'bg-cream-deep text-ink-soft',
+};
+
+const labels: Record<string, string> = {
+  open: '지금 모집 중',
+  closing: dday != null ? `모집 마감 D-${dday}` : '모집 마감 임박',
+  closed: '이번 모집은 마감됐어요',
+  upcoming: dday != null && dday > 0 ? `D-${dday}` : '예정',
+  ongoing: '공연 중',
+  past: '지난 공연',
+};
+
+const cls = styles[value] ?? 'bg-peach text-ink-strong';
+const text = kind === 'category' ? value : labels[value] ?? value;
+const ddayLabel = value === 'upcoming' || value === 'closing';
+---
+
+<span
+  class:list={['inline-flex items-center rounded-pill px-3 py-1 text-meta font-bold', cls, klass]}
+  data-status={kind === 'status' ? value : undefined}
+  data-date={ddayLabel ? date : undefined}
+>
+  {text}
+</span>
