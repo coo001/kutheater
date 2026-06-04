@@ -4,10 +4,89 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>극예술연구회 — 콘텐츠 관리</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>극예술연구회 · 콘텐츠 관리실</title>
+    <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
+    <style>
+      /* 우리 파스텔 톤 로딩 화면 — Sveltia 마운트 전까지 표시 */
+      #ku-loading {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        background: #fff8f3;
+        font-family: 'Do Hyeon', system-ui, sans-serif;
+        color: #5b4a4f;
+        transition: opacity 0.45s ease;
+      }
+      #ku-loading .badge {
+        width: 88px;
+        height: 88px;
+        border-radius: 9999px;
+        background: #ffe2d4;
+        display: grid;
+        place-items: center;
+        font-size: 46px;
+        box-shadow: 0 8px 0 0 #ffd0bf;
+      }
+      #ku-loading h1 {
+        margin: 0.6rem 0 0;
+        font-size: 1.35rem;
+        color: #3f3236;
+      }
+      #ku-loading p {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        font-size: 0.85rem;
+        color: #a08f95;
+      }
+      #ku-loading .dots {
+        display: flex;
+        gap: 6px;
+        margin-top: 0.5rem;
+      }
+      #ku-loading .dots span {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #e2533c;
+        animation: kubounce 0.9s infinite ease-in-out;
+      }
+      #ku-loading .dots span:nth-child(2) { animation-delay: 0.15s; }
+      #ku-loading .dots span:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes kubounce {
+        0%, 100% { transform: translateY(0); opacity: 0.6; }
+        50% { transform: translateY(-7px); opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #ku-loading .dots span { animation: none; }
+      }
+    </style>
   </head>
   <body>
-    <!-- Sveltia CMS (Decap CMS 후계자). config.yml 의 컬렉션을 폼으로 렌더링 -->
+    <!-- 진입 시 우리 동아리 톤의 로딩 화면 (Sveltia CMS 로드되면 사라짐) -->
+    <div id="ku-loading">
+      <div class="badge">🎭</div>
+      <h1>극예술연구회 콘텐츠 관리실</h1>
+      <p>편집 도구를 불러오는 중이에요…</p>
+      <div class="dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- Sveltia CMS (Decap 후계자) -->
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
+    <script>
+      // Sveltia가 마운트되면 로딩 오버레이 제거
+      const hide = () => {
+        const el = document.getElementById('ku-loading');
+        if (!el) return;
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 500);
+      };
+      window.addEventListener('load', () => setTimeout(hide, 1400));
+    </script>
   </body>
 </html>
