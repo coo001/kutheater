@@ -5,5 +5,10 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# 자체 관리자(/admin) GitHub OAuth 토큰 교환용 서버리스 함수
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 # Sveltia CMS(/admin)를 위한 GitHub OAuth는 Netlify의 Git Gateway/OAuth 사용.
 # Site settings > Access control > OAuth 에서 GitHub provider를 등록하면 됨.

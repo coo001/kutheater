@@ -1,8 +1,9 @@
 # 고려대학교 극예술연구회 (고대극회) 홈페이지
 
 1928년 창립된 고려대학교 중앙 연극동아리 **극예술연구회**의 공식 홈페이지.
-정적 사이트 + Git 기반 CMS로, **서버·DB 없이 무료로** 운영합니다.
+Astro 정적 사이트 + **자체 제작 관리자(`/admin`)**로, 서버·DB 없이 무료로 운영합니다.
 
+- 라이브: https://ku-theater.netlify.app
 - 인스타그램: [@ku_theatre](https://www.instagram.com/ku_theatre/)
 
 ## 기술 스택
@@ -10,60 +11,57 @@
 | 영역 | 사용 |
 |---|---|
 | 프레임워크 | [Astro](https://astro.build) 5 (정적 빌드) |
-| 스타일 | Tailwind CSS 4 (CSS-first 테마, `src/styles/global.css`) |
-| 콘텐츠 | Markdown + Astro Content Collections |
-| CMS | [Sveltia CMS](https://github.com/sveltia/sveltia-cms) (`/admin`) — Decap CMS 후계자 |
-| 호스팅 | Netlify (또는 Cloudflare Pages) |
+| 스타일 | Tailwind CSS 4 (`src/styles/global.css`의 `@theme` 토큰) |
+| 콘텐츠 | Markdown + Astro Content Collections + 싱글톤 JSON |
+| 관리자(CMS) | **자체 제작 SPA** (Preact) — 사이트와 동일한 파스텔 디자인 |
+| 인증 | GitHub OAuth (Netlify Functions가 토큰 교환) |
+| 호스팅 | Netlify (GitHub push 시 자동 재배포) |
 
 ## 로컬 개발
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # dist/ 생성
-npm run preview  # 빌드 결과 미리보기
+npm run dev       # http://localhost:4321
+npm run build     # dist/ 생성
+npm run preview   # 빌드 결과 미리보기
+# OAuth/Functions까지 로컬 확인: npx netlify dev
 ```
 
-## 콘텐츠 구조
+## 구조
 
 ```
 src/
-├─ content/
-│  ├─ performances/   # 공연 (정기공연·워크샵) — .md
-│  └─ news/           # 소식·공지 — .md
-├─ data/
-│  ├─ settings.json   # 동아리 기본 정보 (슬로건·SNS·연락처)
-│  └─ recruit.json    # 부원 모집 정보 (모집 상태·FAQ)
-public/
-├─ admin/             # Sveltia CMS (config.yml)
-├─ uploads/           # CMS 업로드 이미지 → /uploads/ 로 참조
-└─ images/            # 정적 이미지 (hero 등)
+├─ content/{performances,news}/   # 공연·소식 (.md)
+├─ data/{settings,recruit}.json   # 동아리 정보·모집 (싱글톤)
+├─ pages/                         # 사이트 라우트 + /admin
+├─ admin/                         # 자체 관리자 SPA (Preact)
+│  ├─ App·Login·CollectionView·EntryForm·Field·ListField·ImageField·Preview
+│  ├─ github.ts (Contents API) · yaml.ts (frontmatter) · schema.ts (필드 정의)
+├─ components/ · layouts/ · lib/ · styles/
+netlify/functions/{auth,callback}.mjs  # GitHub OAuth 토큰 교환
 ```
-
-공연/소식 스키마는 `src/content.config.ts`에서 타입 검증됩니다.
 
 ## 콘텐츠 편집 (운영진용)
 
-코드를 몰라도 **`사이트주소/admin`** 에서 GitHub 로그인 후 공연·소식·모집 정보를
-직접 추가/수정할 수 있습니다. 저장하면 GitHub에 커밋되고 사이트가 자동 재빌드됩니다.
+**`사이트주소/admin`** 접속 → **GitHub로 로그인** → 공연·소식·모집·동아리 정보를 직접 추가/수정/삭제.
+저장하면 GitHub에 커밋되고 1~2분 후 사이트가 자동 재배포됩니다. 포스터·사진 업로드, 리스트 순서 변경(↑↓), 저장 전 미리보기 지원.
 
-## 배포 (Netlify 기준)
+> 저장소 편집 권한이 있는 GitHub 계정만 저장됩니다(접근제어는 GitHub가 담당).
 
-1. 이 폴더를 GitHub 저장소로 push.
-2. `public/admin/config.yml` 의 `repo: OWNER/REPO` 를 **실제 저장소**로 교체.
-   (예: `repo: ku-theatre/website`)
-3. `astro.config.mjs` 의 `SITE` 상수를 실제 배포 도메인으로 교체.
-4. [Netlify](https://netlify.com)에서 해당 저장소 연결 → 빌드 설정은 `netlify.toml`이 자동 적용
-   (`build: npm run build`, `publish: dist`).
-5. **CMS 로그인용 GitHub OAuth 연결**:
-   Netlify 사이트 → *Site configuration → Access control → OAuth* 에서
-   GitHub provider를 등록(또는 GitHub App 연결). 이후 `/admin`에서 GitHub 로그인 가능.
+## 배포 (Netlify)
 
-> Cloudflare Pages로 배포할 경우 빌드 커맨드 `npm run build`, 출력 디렉터리 `dist`.
-> 이때 Sveltia 로그인은 GitHub Personal Access Token(PAT) 방식 또는 별도 OAuth 브로커가 필요합니다.
+1. 이 저장소를 Netlify에 GitHub 연동으로 import (빌드 설정은 `netlify.toml` 자동 적용).
+2. **GitHub OAuth App** 생성/설정 ([GitHub → Settings → Developer settings → OAuth Apps]):
+   - Authorization callback URL: `https://<사이트>/.netlify/functions/callback`
+3. **Netlify 환경변수** 추가 (Site configuration → Environment variables):
+   - `GITHUB_CLIENT_ID` = OAuth App의 Client ID
+   - `GITHUB_CLIENT_SECRET` = OAuth App의 Client Secret
+4. 재배포 후 `/admin`에서 GitHub 로그인 동작 확인.
+
+> 저장소가 public이라 OAuth scope는 `public_repo`. 토큰은 브라우저 sessionStorage에만 보관되고 client_secret은 서버리스 함수에서만 사용됩니다.
 
 ## 교체가 필요한 플레이스홀더
 
-- `public/uploads/sample-poster-*.svg`, `public/images/hero.svg` — 실제 포스터/사진으로 교체
-- `src/data/settings.json` — 카카오 채널·이메일 등 빈 값 채우기
-- `src/data/recruit.json` 의 `formUrl` — 실제 지원 폼(구글폼 등) 링크
+- `public/uploads/sample-poster-*.svg`, `gallery-*.svg` — 실제 포스터/사진으로 교체
+- 공연·부원 정보(`src/content/performances/*`) — 예시 더미. 인스타 실제 정보로 교체
+- `src/data/settings.json` — 카카오·이메일 등 빈 값 채우기, `recruit.json`의 `formUrl`(지원 폼 링크)
