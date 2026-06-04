@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PartCard from '../components/PartCard.astro';
+import Badge from '../components/Badge.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import recruit from '../data/recruit.json';
+import settings from '../data/settings.json';
+import { getRecruitStatus } from '../lib/perf';
+
+const status = getRecruitStatus(recruit);
+const formUrl = recruit.formUrl || settings.instagram;
+const formExternal = /^https?:\/\//.test(formUrl);
+const formLabel = recruit.formUrl ? 'OT 신청 폼 작성하기' : '인스타에서 모집 일정 받기';
+
+const spec = [
+  { k: '모집 대상', v: recruit.target },
+  { k: '모집 기간', v: recruit.period },
+  { k: '지원 방법', v: recruit.howToApply },
+  { k: '준비물', v: recruit.prepare },
+];
+---
+
+<Base title="부원 모집" description="고려대학교 극예술연구회 신입 부원 모집 안내">
+  <PageHeader eyebrow="JOIN US" title="신입 부원 모집" lead="연극이 처음이어도 괜찮아요. 무대를 향한 마음이면 충분합니다." />
+
+  <div class="mx-auto max-w-3xl space-y-12 px-5 py-16">
+    <!-- 상태 + 포용 헤드라인 -->
+    <section class="rounded-card border-2 border-coral bg-gradient-to-br from-peach via-cream to-grape/30 p-7 text-center sm:p-9">
+      <Badge kind="status" value={status} />
+      <h2 class="mt-4 font-display text-h2 text-ink">연기 경험 0, 전공 무관, 누구나 환영합니다</h2>
+      <p class="mt-2 font-hand text-xl text-coral-text">연극이 처음이어도 괜찮아요</p>
+      <ul class="mt-5 flex flex-wrap justify-center gap-2">
+        {recruit.assurances.map((a) => (
+          <li class="inline-flex items-center gap-1.5 rounded-pill bg-mint px-3 py-1.5 text-meta font-medium text-ink-strong">
+            <Icon name="heart" size={14} />{a}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 보직 카드 -->
+    <section>
+      <h2 class="mb-2 font-display text-h2 text-ink">무대를 만드는 여덟 가지 자리</h2>
+      <p class="mb-6 text-meta text-ink-soft">배우 말고도, 무대를 만드는 일은 많습니다. 끌리는 자리를 찾아보세요.</p>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {recruit.parts.map((p) => (
+          <PartCard name={p.name} icon={p.icon} does={p.does} forWho={p.forWho} />
+        ))}
+      </div>
+    </section>
+
+    <!-- 공고 항목표 -->
+    <section>
+      <h2 class="mb-5 font-display text-h2 text-ink">모집 안내</h2>
+      <dl class="divide-y-2 divide-peach overflow-hidden rounded-card border-2 border-peach bg-card">
+        {spec.map((row) => (
+          <div class="grid gap-1 p-5 sm:grid-cols-[120px_1fr] sm:gap-4">
+            <dt class="font-display text-coral-text">{row.k}</dt>
+            <dd class="text-body text-ink-soft">{row.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <!-- 지원 CTA -->
+    <section class="text-center">
+      <Button href={formUrl} variant="primary" size="lg" external={formExternal}>
+        {formLabel}
+      </Button>
+      <p class="mt-3 text-meta text-ink-soft">문의: 인스타그램 {settings.instagramHandle} DM</p>
+    </section>
+
+    <!-- FAQ -->
+    <section>
+      <h2 class="mb-5 font-display text-h2 text-ink">자주 묻는 질문</h2>
+      <div class="space-y-3">
+        {recruit.faq.map((item) => (
+          <details class="group rounded-card border-2 border-peach bg-card p-5">
+            <summary class="flex min-h-[44px] cursor-pointer list-none items-center gap-2 font-medium text-ink marker:hidden">
+              <span class="font-display text-coral-text">Q.</span>{item.q}
+              <span class="ml-auto text-coral-text transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+            </summary>
+            <p class="mt-3 text-meta leading-relaxed text-ink-soft">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>

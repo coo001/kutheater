@@ -1,0 +1,124 @@
+# Sveltia CMS 설정 — Decap CMS 호환 스키마
+# 로그인: GitHub. 배포(Netlify) 후 OAuth 연결 시 부원이 /admin 에서 직접 편집 → GitHub 커밋 → 자동 재빌드.
+
+backend:
+  name: github
+  repo: OWNER/REPO          # TODO: 실제 GitHub 저장소로 교체 (예: ku-theatre/website)
+  branch: main
+
+media_folder: public/uploads
+public_folder: /uploads
+
+locale: ko
+
+collections:
+  # 공연 — 정기공연 / 워크샵
+  - name: performances
+    label: 공연
+    label_singular: 공연
+    folder: src/content/performances
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: category, label: 구분, widget: select, options: ['정기공연', '워크샵'], default: 정기공연 }
+      - { name: round, label: 회차, widget: number, required: false, value_type: int }
+      - { name: date, label: 시작일, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: false }
+      - { name: dateEnd, label: 종료일, widget: datetime, required: false, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: false }
+      - { name: venue, label: 장소, widget: string, required: false }
+      - { name: poster, label: 포스터, widget: image, required: false }
+      - { name: featured, label: 대표(홈 히어로)로 표시, widget: boolean, default: false }
+      - { name: logline, label: 한 줄 소개(로그라인), widget: string, required: false }
+      - { name: synopsis, label: 시놉시스, widget: text, required: false }
+      - { name: admission, label: 관람료, widget: string, default: '무료 관람' }
+      - { name: running, label: 러닝타임, widget: string, required: false }
+      - { name: ctaUrl, label: 예매·안내 링크, widget: string, required: false }
+      - { name: notice, label: 관람 안내, widget: text, required: false }
+      - name: gallery
+        label: 공연 사진
+        widget: list
+        required: false
+        field: { name: image, label: 사진, widget: image }
+      - name: cast
+        label: 출연
+        widget: list
+        required: false
+        field: { name: name, label: 이름, widget: string }
+      - name: staff
+        label: 제작(스태프)
+        widget: list
+        required: false
+        fields:
+          - { name: role, label: 역할, widget: string }
+          - { name: name, label: 이름, widget: string }
+      - { name: body, label: 본문(연출의 말 등), widget: markdown }
+
+  # 소식 / 공지
+  - name: news
+    label: 소식
+    label_singular: 소식
+    folder: src/content/news
+    create: true
+    slug: '{{year}}-{{month}}-{{slug}}'
+    extension: md
+    format: frontmatter
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: date, label: 날짜, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: false }
+      - { name: thumbnail, label: 썸네일, widget: image, required: false }
+      - { name: pinned, label: 상단 고정(공지), widget: boolean, default: false }
+      - { name: body, label: 본문, widget: markdown }
+
+  # 설정 (싱글톤)
+  - name: settings
+    label: 사이트 설정
+    files:
+      - name: recruit
+        label: 부원 모집
+        file: src/data/recruit.json
+        fields:
+          - { name: isOpen, label: 모집 중(날짜 미설정 시 사용), widget: boolean, default: true }
+          - { name: openFrom, label: 모집 시작일, widget: string, required: false, hint: 'YYYY-MM-DD. 비우면 isOpen 사용' }
+          - { name: openUntil, label: 모집 마감일, widget: string, required: false, hint: 'YYYY-MM-DD. D-7 이하면 마감임박 표시' }
+          - { name: period, label: 모집 기간 안내 문구, widget: string }
+          - { name: target, label: 모집 대상, widget: text }
+          - { name: prepare, label: 준비물, widget: text }
+          - { name: formUrl, label: 지원 폼 URL, widget: string, required: false }
+          - { name: howToApply, label: 지원 방법, widget: text }
+          - name: assurances
+            label: 안심 문구(pill)
+            widget: list
+            field: { name: text, label: 문구, widget: string }
+          - name: parts
+            label: 보직 파트
+            widget: list
+            fields:
+              - { name: name, label: 이름, widget: string }
+              - { name: icon, label: 아이콘, widget: select, options: [mask, users, tools, bulb, music, palette, clipboard, megaphone] }
+              - { name: does, label: 하는 일, widget: string }
+              - { name: forWho, label: 이런 사람에게, widget: string }
+          - name: faq
+            label: 자주 묻는 질문
+            widget: list
+            fields:
+              - { name: q, label: 질문, widget: string }
+              - { name: a, label: 답변, widget: text }
+
+      - name: site
+        label: 동아리 기본 정보
+        file: src/data/settings.json
+        fields:
+          - { name: name, label: 동아리명(약칭), widget: string }
+          - { name: nameFull, label: 정식 명칭, widget: string }
+          - { name: nameAlias, label: 별칭, widget: string }
+          - { name: foundedYear, label: 창립 연도, widget: number, value_type: int }
+          - { name: slogan, label: 슬로건, widget: string }
+          - { name: intro, label: 소개글, widget: text }
+          - { name: instagram, label: 인스타그램 URL, widget: string, required: false }
+          - { name: instagramHandle, label: 인스타그램 핸들, widget: string, required: false }
+          - { name: facebook, label: 페이스북 URL, widget: string, required: false }
+          - { name: kakao, label: 카카오 채널 URL, widget: string, required: false }
+          - { name: email, label: 이메일, widget: string, required: false }
+          - { name: location, label: 위치, widget: string, required: false }

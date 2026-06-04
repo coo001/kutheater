@@ -1,0 +1,175 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PerformanceCard from '../../components/PerformanceCard.astro';
+import Badge from '../../components/Badge.astro';
+import MetaRow from '../../components/MetaRow.astro';
+import Button from '../../components/Button.astro';
+import EmptyStage from '../../components/EmptyStage.astro';
+import { getStatus, daysUntil, toLocalDate } from '../../lib/perf';
+import { formatRange } from '../../lib/format';
+
+const all = await getCollection('performances');
+const upcoming = all
+  .filter((p) => getStatus(p.data.date, p.data.dateEnd) !== 'past')
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const past = all
+  .filter((p) => getStatus(p.data.date, p.data.dateEnd) === 'past')
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// 연도별 그룹핑
+const byYear = new Map<number, typeof past>();
+for (const p of past) {
+  const y = p.data.date.getFullYear();
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(p);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<Base title="공연" description="고려대학교 극예술연구회 정기공연·워크샵 공연 아카이브">
+  <PageHeader eyebrow="STAGE" title="우리의 무대" lead="정기공연과 워크샵으로 쌓아온 무대의 기록입니다." />
+
+  <div class="mx-auto max-w-6xl px-5 py-16">
+    <!-- 카테고리 필터 -->
+    <div class="mb-10 flex flex-wrap gap-2" role="group" aria-label="공연 종류 필터">
+      {['전체', '정기공연', '워크샵'].map((t, i) => (
+        <button
+          class:list={[
+            'perf-filter min-h-[44px] rounded-pill px-4 text-sm font-medium transition-colors',
+            i === 0 ? 'bg-action text-white' : 'bg-peach text-coral-text',
+          ]}
+          data-filter={t}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+
+    {all.length === 0 && (
+      <EmptyStage title="아직 올라온 공연이 없어요" message="다음 무대를 준비하고 있습니다." />
+    )}
+
+    <!-- 필터 결과 0건 빈 상태 -->
+    <div id="filter-empty" class="hidden">
+      <EmptyStage title="해당 종류의 공연이 없어요" message="다른 필터를 눌러보세요." />
+    </div>
+
+    <!-- 다가오는 공연 (와이드 카드) -->
+    {upcoming.length > 0 && (
+      <section class="perf-section mb-14" data-section="upcoming">
+        <h2 class="mb-6 font-display text-h2 text-ink">다가오는 공연</h2>
+        <div class="space-y-5">
+          {upcoming.map((p) => {
+            const status = getStatus(p.data.date, p.data.dateEnd);
+            const dday = daysUntil(p.data.date);
+            const iso = toLocalDate(p.data.date);
+            return (
+              <article
+                class="perf-item grid gap-5 rounded-card border-2 border-peach bg-card p-5 shadow-card md:grid-cols-[180px_1fr]"
+                data-category={p.data.category}
+              >
+                <a href={`/performances/${p.id}`} class="overflow-hidden rounded-img shadow-soft">
+                  {p.data.poster ? (
+                    <img src={p.data.poster} alt={`${p.data.title} 포스터`} width="600" height="800"
+                         loading="lazy" decoding="async" class="aspect-[3/4] w-full object-cover" />
+                  ) : (
+                    <EmptyStage compact title={p.data.title} class="aspect-[3/4]" />
+                  )}
+                </a>
+                <div>
+                  <div class="flex flex-wrap gap-2">
+                    <Badge kind="category" value={p.data.category} />
+                    <Badge kind="status" value={status} dday={dday} date={iso} />
+                  </div>
+                  <h3 class="mt-3 font-display text-h3 text-ink">
+                    <a href={`/performances/${p.id}`}>{p.data.round ? `제${p.data.round}회 ` : ''}{p.data.title}</a>
+                  </h3>
+                  {p.data.logline && <p class="mt-1.5 text-body text-ink-soft">{p.data.logline}</p>}
+                  <MetaRow
+                    class="mt-4"
+                    items={[
+                      { icon: 'calendar', text: formatRange(p.data.date, p.data.dateEnd), label: '일자' },
+                      p.data.venue && { icon: 'pin', text: p.data.venue, label: '장소' },
+                      { icon: 'ticket', text: p.data.admission, label: '관람료', highlight: true },
+                    ]}
+                  />
+                  <Button href={`/performances/${p.id}`} variant="outline" class="mt-5">자세히 보기</Button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
+    <!-- 지난 공연 아카이브 -->
+    {past.length > 0 && (
+      <section class:list={['perf-section', upcoming.length > 0 && 'border-t-2 border-dashed border-peach pt-12']} data-section="past">
+        <h2 class="mb-6 font-display text-h2 text-ink">지난 공연</h2>
+        {years.map((y) => (
+          <div class="year-group mb-10" data-year={y}>
+            <h3 class="sticky top-[68px] z-10 mb-4 inline-block rounded-pill bg-cream-deep px-4 py-1 font-display text-h3 text-ink-soft">
+              {y}
+            </h3>
+            <div class="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+              {byYear.get(y)!.map((p) => (
+                <div class="perf-item" data-category={p.data.category}>
+                  <PerformanceCard
+                    href={`/performances/${p.id}`}
+                    title={p.data.title}
+                    category={p.data.category}
+                    round={p.data.round}
+                    date={p.data.date}
+                    dateEnd={p.data.dateEnd}
+                    venue={p.data.venue}
+                    poster={p.data.poster}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+    )}
+  </div>
+</Base>
+
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>('.perf-filter');
+  const items = document.querySelectorAll<HTMLElement>('.perf-item');
+  const groups = document.querySelectorAll<HTMLElement>('.year-group');
+  const sections = document.querySelectorAll<HTMLElement>('.perf-section');
+  const emptyEl = document.getElementById('filter-empty');
+
+  filters.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const want = btn.dataset.filter;
+      filters.forEach((b) => {
+        const on = b === btn;
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('bg-action', on);
+        b.classList.toggle('text-white', on);
+        b.classList.toggle('bg-peach', !on);
+        b.classList.toggle('text-coral-text', !on);
+      });
+      items.forEach((it) => {
+        const show = want === '전체' || it.dataset.category === want;
+        it.classList.toggle('hidden', !show);
+      });
+      // 보이는 카드가 없는 연도 그룹 숨김
+      groups.forEach((g) => {
+        g.classList.toggle('hidden', g.querySelectorAll('.perf-item:not(.hidden)').length === 0);
+      });
+      // 보이는 카드가 없는 섹션(다가오는/지난) 헤더째 숨김
+      sections.forEach((s) => {
+        s.classList.toggle('hidden', s.querySelectorAll('.perf-item:not(.hidden)').length === 0);
+      });
+      // 전체 0건이면 빈 상태 안내
+      const anyVisible = document.querySelectorAll('.perf-item:not(.hidden)').length > 0;
+      emptyEl?.classList.toggle('hidden', anyVisible);
+    });
+  });
+</script>

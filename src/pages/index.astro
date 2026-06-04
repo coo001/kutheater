@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HeroFeatured from '../components/HeroFeatured.astro';
+import PerformanceCard from '../components/PerformanceCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import RecruitBanner from '../components/RecruitBanner.astro';
+import CtaRow from '../components/CtaRow.astro';
+import Button from '../components/Button.astro';
+import { getFeatured, getStatus } from '../lib/perf';
+
+const all = await getCollection('performances');
+const featured = getFeatured(all);
+
+// 무대 섹션: 다가오는 공연(가까운 순) → 지난 공연(최근 순), 히어로 카드는 제외
+const future = all
+  .filter((p) => getStatus(p.data.date, p.data.dateEnd) !== 'past')
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const past = all
+  .filter((p) => getStatus(p.data.date, p.data.dateEnd) === 'past')
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const showcase = [...future, ...past].filter((p) => p.id !== featured?.id).slice(0, 3);
+
+const news = (await getCollection('news'))
+  .sort((a, b) => {
+    if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+    return b.data.date.getTime() - a.data.date.getTime();
+  })
+  .slice(0, 4);
+---
+
+<Base>
+  <HeroFeatured entry={featured} />
+
+  <div class="mx-auto max-w-6xl space-y-16 px-5 py-16">
+    <RecruitBanner />
+
+    {showcase.length > 0 && (
+      <section>
+        <div class="mb-7 flex items-end justify-between">
+          <h2 class="font-display text-h2 text-ink">우리의 무대</h2>
+          <Button href="/performances" variant="soft">전체 보기</Button>
+        </div>
+        <div class="grid grid-cols-2 gap-5 md:grid-cols-3">
+          {showcase.map((p) => (
+            <PerformanceCard
+              href={`/performances/${p.id}`}
+              title={p.data.title}
+              category={p.data.category}
+              round={p.data.round}
+              date={p.data.date}
+              dateEnd={p.data.dateEnd}
+              venue={p.data.venue}
+              poster={p.data.poster}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {news.length > 0 && (
+      <section>
+        <div class="mb-3 flex items-end justify-between">
+          <h2 class="font-display text-h2 text-ink">소식</h2>
+          <Button href="/news" variant="soft">전체 보기</Button>
+        </div>
+        <div class="rounded-card border-2 border-peach bg-card p-3">
+          {news.map((n) => (
+            <NewsCard href={`/news/${n.id}`} title={n.data.title} date={n.data.date} pinned={n.data.pinned} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <CtaRow
+    heading="다음 막은, 당신입니다"
+    ctas={[
+      { href: '/recruit', label: '부원 모집 안내', variant: 'primary' },
+      { href: '/performances', label: '지난 공연 보기', variant: 'outline' },
+    ]}
+  />
+</Base>

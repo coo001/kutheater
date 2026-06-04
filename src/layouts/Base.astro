@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import settings from '../data/settings.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const pageTitle = title ? `${title} · ${settings.name}` : `${settings.nameFull} (${settings.nameAlias})`;
+const desc = description ?? settings.intro;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a href="#main" class="skip-link">본문 바로가기</a>
+    <Nav />
+    <main id="main" class="flex-1 pb-20 md:pb-0">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // 상태 뱃지 D-day를 방문 시점 기준으로 재계산 (빌드 기준일 보정)
+      // data-date는 'YYYY-MM-DD'(로컬). split 파싱으로 타임존 영향 차단.
+      const DAY = 86400000;
+      document.querySelectorAll<HTMLElement>('[data-date]').forEach((el) => {
+        const raw = el.dataset.date;
+        if (!raw) return;
+        const [y, mo, da] = raw.split('-').map(Number);
+        if (!y || !mo || !da) return;
+        const t = new Date(y, mo - 1, da).getTime();
+        const n = new Date();
+        const today = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+        const days = Math.round((t - today) / DAY);
+        if (el.dataset.status === 'upcoming') {
+          if (days > 0) el.textContent = `D-${days}`;
+          else if (days === 0) el.textContent = 'D-DAY';
+        } else if (el.dataset.status === 'closing' && days >= 0) {
+          el.textContent = `모집 마감 D-${days}`;
+        }
+      });
+    </script>
+  </body>
+</html>

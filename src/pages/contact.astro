@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import CtaRow from '../components/CtaRow.astro';
+import Icon from '../components/Icon.astro';
+import settings from '../data/settings.json';
+
+const channels = [
+  settings.instagram && { label: 'Instagram', icon: 'instagram', value: settings.instagramHandle, href: settings.instagram },
+  settings.facebook && { label: 'Facebook', icon: 'users', value: '고려대학교 극예술연구회', href: settings.facebook },
+  settings.email && { label: 'Email', icon: 'mail', value: settings.email, href: `mailto:${settings.email}` },
+].filter(Boolean) as { label: string; icon: string; value: string; href: string }[];
+---
+
+<Base title="문의" description="고려대학교 극예술연구회 연락처 및 문의">
+  <PageHeader eyebrow="CONTACT" title="문의하기" lead="공연·모집·협업 문의는 아래 채널로 연락 주세요." />
+
+  <div class="mx-auto max-w-3xl space-y-12 px-5 py-16">
+    <section>
+      <div class="space-y-3">
+        {channels.map((c) => (
+          <a href={c.href} target="_blank" rel="noopener"
+             class="flex min-h-[44px] items-center gap-4 rounded-card border-2 border-peach bg-card p-5 transition-transform hover:-translate-y-1">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-pill bg-peach text-coral-text" aria-hidden="true">
+              <Icon name={c.icon} size={22} />
+            </span>
+            <span class="font-display text-ink">{c.label}</span>
+            <span class="ml-auto text-meta text-ink-soft">{c.value}</span>
+          </a>
+        ))}
+      </div>
+      <SocialLinks class="mt-8 justify-center" />
+    </section>
+
+    {settings.location && (
+      <section>
+        <h2 class="mb-4 font-display text-h2 text-ink">오시는 길</h2>
+        <div class="rounded-card border-2 border-peach bg-card p-6">
+          <p class="flex items-center gap-2 text-body text-ink">
+            <Icon name="pin" size={18} />{settings.location}
+          </p>
+          <p class="mt-2 text-meta text-ink-soft">정확한 연습실 위치와 활동 시간은 모집 설명회(OT)에서 안내합니다.</p>
+        </div>
+      </section>
+    )}
+  </div>
+
+  <CtaRow
+    ctas={[{ href: settings.instagram, label: '인스타그램 DM 보내기', variant: 'primary', external: true }]}
+  />
+</Base>

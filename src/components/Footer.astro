@@ -1,0 +1,30 @@
+---
+import settings from '../data/settings.json';
+import SocialLinks from './SocialLinks.astro';
+import Icon from './Icon.astro';
+const year = 2026;
+---
+
+<footer class="mt-24 rounded-t-[2.5rem] border-t-2 border-peach bg-cream-deep">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12 md:flex-row md:items-start md:justify-between">
+    <div>
+      <p class="flex items-center gap-2 font-display text-h3 text-ink">
+        <span aria-hidden="true">🎭</span>{settings.nameFull}
+      </p>
+      <p class="mt-2 max-w-sm text-meta leading-relaxed text-ink-soft">{settings.intro}</p>
+    </div>
+    <div class="space-y-1.5 text-meta text-ink-soft">
+      <p>창립 {settings.foundedYear}년 · 고려대학교 중앙동아리</p>
+      {settings.location && (
+        <p class="flex items-center gap-1.5"><Icon name="pin" size={15} />{settings.location}</p>
+      )}
+      {settings.email && (
+        <p class="flex items-center gap-1.5"><Icon name="mail" size={15} />{settings.email}</p>
+      )}
+      <SocialLinks class="pt-2" />
+    </div>
+  </div>
+  <div class="px-5 py-4 text-center text-meta text-ink-soft">
+    © {year} {settings.nameFull}
+  </div>
+</footer>

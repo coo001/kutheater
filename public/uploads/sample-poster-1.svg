@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe2d4"/>
+      <stop offset="100%" stop-color="#ffd0e0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" rx="36" fill="url(#g1)"/>
+  <circle cx="120" cy="140" r="60" fill="#ff9180" opacity="0.5"/>
+  <circle cx="480" cy="660" r="80" fill="#c3aef0" opacity="0.5"/>
+  <text x="300" y="330" font-size="110" text-anchor="middle">🎭</text>
+  <text x="300" y="470" fill="#5b4a4f" font-family="'Jua',sans-serif" font-size="56" text-anchor="middle">겨울 정기공연</text>
+  <text x="300" y="540" fill="#f96f5a" font-family="'Jua',sans-serif" font-size="34" text-anchor="middle">제 103 회</text>
+  <text x="300" y="730" fill="#a08f95" font-family="sans-serif" font-size="22" text-anchor="middle">고려대학교 극예술연구회</text>
+</svg>

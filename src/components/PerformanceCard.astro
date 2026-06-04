@@ -1,0 +1,51 @@
+---
+import Badge from './Badge.astro';
+import EmptyStage from './EmptyStage.astro';
+import Icon from './Icon.astro';
+import { formatRange } from '../lib/format';
+import { getStatus, daysUntil, toLocalDate } from '../lib/perf';
+
+interface Props {
+  href: string;
+  title: string;
+  category: string;
+  round?: number;
+  date: Date;
+  dateEnd?: Date;
+  venue?: string;
+  poster?: string;
+}
+const { href, title, category, round, date, dateEnd, venue, poster } = Astro.props;
+const status = getStatus(date, dateEnd);
+const dday = daysUntil(date);
+const iso = toLocalDate(date);
+---
+
+<a
+  href={href}
+  class="group block overflow-hidden rounded-card border-2 border-peach bg-card shadow-card transition-transform duration-150 hover:-translate-y-1.5 hover:rotate-[-0.5deg]"
+>
+  <div class="relative aspect-[3/4] overflow-hidden bg-cream-deep">
+    {poster ? (
+      <img src={poster} alt={`${title} 포스터`} width="600" height="800" loading="lazy" decoding="async"
+           class="h-full w-full object-cover" />
+    ) : (
+      <EmptyStage compact title={`${title}`} class="rounded-none border-0" />
+    )}
+    <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
+      <Badge kind="category" value={category} />
+      {status !== 'upcoming' && <Badge kind="status" value={status} dday={dday} date={iso} />}
+    </div>
+  </div>
+  <div class="p-4">
+    <h3 class="font-display text-h3 text-ink">{round ? `제${round}회 ` : ''}{title}</h3>
+    <p class="mt-1.5 flex items-center gap-1.5 text-meta text-ink-soft">
+      <Icon name="calendar" size={14} /><span class="sr-only">일자</span>{formatRange(date, dateEnd)}
+    </p>
+    {venue && (
+      <p class="flex items-center gap-1.5 text-meta text-ink-soft">
+        <Icon name="pin" size={14} /><span class="sr-only">장소</span>{venue}
+      </p>
+    )}
+  </div>
+</a>

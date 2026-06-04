@@ -1,0 +1,100 @@
+---
+import settings from '../data/settings.json';
+import recruit from '../data/recruit.json';
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+
+const links = [
+  { href: '/about', label: '소개', icon: 'sparkle' },
+  { href: '/performances', label: '공연', icon: 'mask' },
+  { href: '/recruit', label: '모집', icon: 'users' },
+  { href: '/news', label: '소식', icon: 'mail' },
+  { href: '/contact', label: '문의', icon: 'pin' },
+];
+
+const formUrl = recruit.formUrl || '/recruit';
+const formExternal = /^https?:\/\//.test(formUrl);
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header class="sticky top-0 z-50 border-b-2 border-peach bg-cream/92 backdrop-blur">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+    <a href="/" class="flex items-center gap-2 font-display text-lg text-ink">
+      <span class="text-2xl" aria-hidden="true">🎭</span>
+      극예술연구회
+      <span class="rounded-pill bg-peach px-2 py-0.5 text-meta text-coral-text">{settings.nameAlias}</span>
+    </a>
+
+    <!-- 데스크톱 -->
+    <div class="hidden items-center gap-1 md:flex">
+      <ul class="flex items-center gap-0.5">
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+              class:list={[
+                'flex min-h-[44px] items-center rounded-pill px-3.5 text-sm font-medium transition-colors',
+                isActive(l.href) ? 'bg-peach text-coral-text' : 'text-ink-soft hover:bg-peach hover:text-coral-text',
+              ]}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={settings.instagram} target="_blank" rel="noopener" aria-label="인스타그램"
+         class="grid min-h-[44px] min-w-[44px] place-items-center text-ink-soft hover:text-coral-text">
+        <Icon name="instagram" size={20} />
+      </a>
+      <Button href={formUrl} variant="primary" external={formExternal} class="ml-1">모집 지원</Button>
+    </div>
+
+    <!-- 모바일 햄버거 -->
+    <button
+      id="nav-toggle"
+      class="grid min-h-[44px] min-w-[44px] place-items-center rounded-pill bg-peach text-coral-text md:hidden"
+      aria-label="메뉴 열기"
+      aria-expanded="false"
+      aria-controls="nav-menu"
+    >
+      <Icon name="menu" size={22} />
+    </button>
+  </nav>
+
+  <!-- 모바일 드로어 -->
+  <ul id="nav-menu" class="hidden flex-col gap-1 border-t-2 border-peach px-4 py-3 md:hidden">
+    {links.map((l) => (
+      <li>
+        <a
+          href={l.href}
+          aria-current={isActive(l.href) ? 'page' : undefined}
+          class:list={[
+            'flex min-h-[44px] items-center gap-2.5 rounded-card px-4 text-sm font-medium',
+            isActive(l.href) ? 'bg-peach text-coral-text' : 'text-ink-soft',
+          ]}
+        >
+          <span class="text-coral-text" aria-hidden="true"><Icon name={l.icon} size={18} /></span>{l.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</header>
+
+<!-- 모바일 하단 고정 플로팅 바 -->
+<div class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-2 border-peach bg-cream/95 px-4 py-2.5 backdrop-blur md:hidden">
+  <Button href={settings.instagram} variant="outline" external class="flex-1">
+    <Icon name="instagram" size={18} /> 인스타 DM
+  </Button>
+  <Button href={formUrl} variant="primary" external={formExternal} class="flex-1">모집 지원</Button>
+</div>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const menu = document.getElementById('nav-menu');
+  toggle?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('hidden');
+    toggle.setAttribute('aria-expanded', String(open === false));
+  });
+</script>
